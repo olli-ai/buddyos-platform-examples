@@ -20,3 +20,7 @@ Then follow the README in that folder.
 - [BuddyOS Platform docs](https://www.staging.platform.buddyos.ai/docs)
 
 Never commit API keys. The examples keep them in the app's secrets.
+
+## License
+
+[MIT](LICENSE). It covers the examples in this repository, not Coloa or BuddyOS Platform.
