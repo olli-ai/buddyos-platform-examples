@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <strong id="brand">Music Studio</strong>
+    <span id="who" hidden><span id="email"></span> <button id="logout" class="quiet">Sign out</button></span>
+  </header>
+  <main>
+    <p id="notice" role="alert" hidden></p>
+
+    <section id="maker">
+      <h1>Make a song. Hear it on your speaker.</h1>
+      <div class="bar">
+        <button id="play">Play</button>
+        <button id="surprise" class="quiet">Surprise me</button>
+        <button id="clear" class="quiet">Clear</button>
+        <label>Beat <select id="beat"></select></label>
+        <label>Speed <input id="speed" type="range" min="60" max="160" step="5" value="100"></label>
+        <label>Length <select id="repeat"><option value="1">Short</option><option value="2" selected>Medium</option><option value="4">Long</option></select></label>
+      </div>
+      <div id="instruments" role="group" aria-label="Instrument"></div>
+      <div class="scroll"><div id="grid" role="group" aria-label="Notes. Up is higher, left to right is time."></div></div>
+      <form id="save-form" class="bar" hidden>
+        <label class="grow">Song name <input name="name" maxlength="60" placeholder="Dinosaur dance" required></label>
+        <button>Save song</button>
+      </form>
+    </section>
+
+    <section id="signin" class="card" hidden>
+      <h2>Sign in to save your song</h2>
+      <form id="auth-form" class="bar">
+        <label class="grow">Email <input name="email" type="email" autocomplete="email" required></label>
+        <label class="grow">Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+        <button value="login">Sign in</button><button value="signup" class="quiet">Create account</button>
+      </form>
+    </section>
+
+    <section id="setup" class="card" hidden>
+      <h2>Connect your voice assistant</h2>
+      <p class="muted">You'll own this studio: you choose which songs the speaker can play.</p>
+      <form id="setup-form" class="bar">
+        <label class="grow">Studio name <input name="name" maxlength="60" value="Music Studio" required></label>
+        <label class="grow">Persona on your speaker <select name="persona" required></select></label>
+        <button>Connect</button>
+      </form>
+    </section>
+
+    <div id="signed" class="columns" hidden>
+      <section class="card">
+        <h2>My songs</h2>
+        <ul id="songs" class="list"></ul>
+      </section>
+      <section class="card" id="boss" hidden>
+        <h2>On the speaker</h2>
+        <ul id="requests" class="list"></ul>
+      </section>
+      <section class="card" id="try" hidden>
+        <h2>Try it by voice</h2>
+        <p class="muted" id="call-status" aria-live="polite">Say “Play” and the name of a song that's on the speaker.</p>
+        <button id="talk">Start talking</button>
+        <ol id="transcript" class="chat"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
