@@ -31,5 +31,15 @@ interface ColoaQuery<T = any> extends PromiseLike<T> {
   delete(): ColoaQuery<number>;
 }
 declare const db: { from(table: string): ColoaQuery<any[]> };
-declare const auth: { user: string | null; role: string; email: string | null };
+declare const auth: {
+  user: string | null;
+  role: string;
+  email: string | null;
+  /** In `functions/mcp.ts`: the serial number of the speaker or robot asking. */
+  device: string | null;
+  /** Its user, by your organization's own id. */
+  device_user: string | null;
+  /** The voice assistant's persona. */
+  persona: string | null;
+};
 declare const env: Record<string, string>;

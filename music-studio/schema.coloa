@@ -25,6 +25,8 @@ files recordings {
 
   allow create:       auth.user != null
   allow read:         open || owner == auth.user || exists(requests where requests.recording == id && requests.boss == auth.user)
+  // A speaker, through the voice assistant (functions/mcp.ts): approved songs only.
+  allow read:         auth.device != null && exists(requests where requests.recording == id && requests.status == "live")
   allow update(open): exists(requests where requests.recording == id && requests.boss == auth.user)
   allow delete:       owner == auth.user
 }
@@ -55,6 +57,7 @@ table requests {
 
   allow create:                              recording.owner == auth.user && studio.owner == boss
   allow read, delete:                        owner == auth.user || boss == auth.user
+  allow read:                                auth.device != null && status == "live"
   allow update(status, audio_path, episode): boss == auth.user
 }
 
