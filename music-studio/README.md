@@ -11,81 +11,68 @@ Built on Coloa: plain HTML and JavaScript, TypeScript functions, Postgres with a
 ```
 browser                       this app (Coloa)                BuddyOS                     speaker
 tap a song, press Save ─────▶ keeps notes and audio
-                              owner approves ───────────────▶ keeps a copy, adds it to
-                                                              the persona's content
+                              owner approves
                                                               "Play Dinosaur dance" ◀──── voice call
-                                                              finds it, streams it ─────▶ plays it
+                              play_song finds the song ◀───── asks this app
+                              hands over the audio ─────────▶ streams it ───────────────▶ plays it
 ```
 
 1. `public/music/` turns the notes into an audio file in the browser (`renderSong`).
 2. The page uploads the file to this app. It's private to the person who made it.
-3. When the studio's owner approves a song, `functions/speaker/[id].ts` gives it to BuddyOS as an episode of the persona's collection "Music Studio songs".
-4. On the speaker, the assistant searches that collection and streams the song down the same voice call it talks on.
-
-The assistant can also ask this app directly, with the tools in `functions/mcp.ts`: see [Let the assistant use this app](#let-the-assistant-use-this-app).
+3. The studio's owner listens to a song and approves it.
+4. When someone asks for it, the assistant calls this app's tools in `functions/mcp.ts`, then streams the song down the same voice call it talks on.
 
 ## Connect it to your voice assistant
 
-You need a BuddyOS Platform organization, an application, and a persona your speaker already uses. An organization **owner** should do this setup: only owners can create API keys, add secrets and put an app live.
+You need a BuddyOS Platform organization, an application, and a persona your speaker already uses. The persona needs an **Apps** tab in the console; if you don't see it, app tools aren't available to your organization yet. An organization **owner** should do this setup: only owners can create API keys, add secrets, connect apps and put an app live.
 
 Install the `coloa` command and sign in first: [Web apps guide](https://www.staging.platform.buddyos.ai/docs/web-apps).
 
-1. **Tell the persona about the songs.** In the console, add this to its prompt:
+1. **Create two keys** in the console:
 
-   > People make songs in our Music Studio. When someone asks for a song by name, play it with your content. If you can't find it, say so and offer to list the songs you have.
-
-2. **Create two keys** in the console:
-
-   | Secret | Where | What it allows |
+   | Secret | Where | What it needs |
    |---|---|---|
-   | `BUDDYOS_MCP_KEY` (`bomk_…`) | Build › AI agents (MCP) | Personas: read. Content: write |
-   | `BUDDYOS_API_KEY` (`bos_…`) | the application's API keys | `sessions:write`, only for the test call on the page |
+   | `BUDDYOS_MCP_KEY` (`bomk_…`) | Build › AI agents (MCP) | **Personas: read** only, to list your personas when you set up the studio |
+   | `BUDDYOS_API_KEY` (`bos_…`) | the application's API keys | `sessions:write` only, for the test call on the page |
 
-   Choose **A web app** under "What is it for?" on both forms: it picks these permissions for you.
-
-3. **For the test call**, allow the `web` client type and add the app's addresses to the application's allowed origins: `https://<app>.coloa.olli-ai.com` and `https://<app>--main.coloa.olli-ai.com`.
-4. Choose your app's name in `coloa.yaml`, then:
+2. **For the test call**, allow the `web` client type and add the app's addresses to the application's allowed origins: `https://<app>.coloa.olli-ai.com` and `https://<app>--main.coloa.olli-ai.com`.
+3. Choose your app's name in `coloa.yaml`, then push it, add the keys and put it live:
 
    ```bash
    coloa push
    coloa remote secret BUDDYOS_MCP_KEY --host staging.api.platform.buddyos.ai   # asks for the key
    coloa remote secret BUDDYOS_API_KEY --host staging.api.platform.buddyos.ai
+   coloa remote promote main
    ```
 
-5. Open the preview, create an account and choose your speaker's persona. **The first person to do this owns the studio**, so do it before you share the address. A preview has its own database: do it again on the live address.
-6. Make a song, press **Put on speaker**, then **Approve**. Say "Play" and its name, first with **Try it by voice** on the page, then on your speaker.
-7. `coloa remote promote main` puts it live.
+4. Open the live address, create an account and choose your speaker's persona. **The first person to do this owns the studio**, so do it before you share the address.
+5. **Connect the app.** In the console, open the persona's **Apps** tab, choose **Connect an app**, then this app and its **live** version. Switch on `list_songs` and `play_song`.
+6. **Tell the persona about the songs.** Add this to its prompt:
 
-## Let the assistant use this app
+   > People make songs in our Music Studio. When someone asks for a song by name, use play_song. If it can't find the song, say so and offer to list the songs.
 
-`functions/mcp.ts` gives the assistant two tools: `list_songs` and `play_song`. With them it asks this app for the songs, instead of searching the persona's content. If your persona has an **Apps** tab in the console:
+7. Make a song, press **Put on speaker**, then **Approve**. Say "Play" and its name, first with **Try it by voice** on the page, then on your speaker.
 
-1. Open **Apps**, choose **Connect an app**, then this app and its **live** version. A preview has its own songs.
-2. Switch on `list_songs` and `play_song`.
-3. In the persona's prompt, replace "with your content" with "with play_song".
-4. Start a new call and say "Play" and a song's name. **History** in the same tab shows each time the assistant used a tool.
-
-Songs still need the owner's **Approve** first. Only BuddyOS can call `/api/mcp`: Coloa answers 404 to everyone else, so opening it in a browser shows an error even when it works.
-
-To add a tool, describe it in `TOOLS` and answer it in `tools/call`, push, then choose **Check for changes** in the **Apps** tab. `auth.device` says which speaker is asking, and `schema.coloa` decides what it may see.
+A preview (`https://<app>--main.coloa.olli-ai.com`) has its own accounts and songs. To try a change by voice before it's live, connect that version instead.
 
 ## If the speaker doesn't play it
 
 | What happens | Check |
 |---|---|
-| "I don't have that song" | Is it **Ready to play** in the studio? Does the speaker use the persona you chose? |
-| It talks about the song but plays nothing | The persona's language model must support tools. Gemini personas can't play content yet |
-| It plays something else | Use a more distinct name. If the persona also has the Music plugin, it may search there: turn that off or name the studio in the prompt |
-| Approve fails | The message comes from BuddyOS. The MCP key needs **Content: write**, and its member must be an owner or developer of the organization |
+| "This app has no tools for the voice assistant yet" | Push the app with `functions/mcp.ts`, and connect the version you pushed |
+| "There is no song called…" | Is it **Ready to play** in the studio? Is the persona connected to the same version, live or preview? |
+| It talks about the song but plays nothing | Are both tools switched on? Start a new call after a change. Gemini personas can't use app tools yet |
+| It plays something else | Use a more distinct name. If the persona also has **Plays content** or the Music plugin on, it may search there: turn that off |
 | "BuddyOS didn't accept the key" | Add the key again with `coloa remote secret`, with the `--host` shown above |
-| "This app has no tools for the voice assistant yet" | Push the app with `functions/mcp.ts`, put it live, and connect that version |
+
+**History** in the **Apps** tab shows each time the assistant used a tool. Opening `/api/mcp` in a browser always gives a 404, even when it works: only BuddyOS can call it.
 
 ## Good to know
 
 - **Every speaker with this persona can play an approved song.** That's why the owner approves each one. Songs for one family only need a persona of their own.
-- BuddyOS keeps its own copy, so what was approved can't change afterwards. Deleting a song also takes it off the speaker.
-- BuddyOS downloads the audio from this app, so the file is public for those few seconds, at an address nobody can guess.
-- Songs are up to 90 seconds and instrumental. A collection holds 200 songs.
+- The audio is never public. BuddyOS downloads a song as the speaker that asked for it, and `schema.coloa` lets speakers read approved songs only.
+- Deleting a song, or **Take off**, stops the assistant from finding it at once.
+- Songs are up to 90 seconds and instrumental. The speaker holds 200 songs.
 - Playing songs and test calls use your voice minutes. Each person can start 10 test calls a day.
 
 ## Make it yours
@@ -96,9 +83,9 @@ Copy the folder and tell your coding agent what to change. For example:
 
 | Path | What |
 |---|---|
-| `lib/buddyos.ts` | Calls BuddyOS. Reuse it to give the assistant stories, tips or recordings |
-| `functions/speaker/[id].ts` | Puts a song on the speaker, and takes it off |
-| `functions/mcp.ts` | The assistant's tools: list the songs, play one |
+| `functions/mcp.ts` | The assistant's tools: list the songs, play one. To add a tool, describe it in `TOOLS`, answer it in `tools/call`, push, then choose **Check for changes** in the **Apps** tab |
+| `functions/speaker/[id].ts` | Approves a song, and takes it off the speaker |
+| `lib/buddyos.ts` | Calls BuddyOS, to list your personas |
 | `functions/` | `/api/me`, `/api/studio`, `/api/songs`, `/api/speaker`, `/api/voice-session` |
 | `schema.coloa` | Tables, files and access rules |
 | `public/music/` | The song format, the instruments, and the audio file |
