@@ -16,8 +16,7 @@ export default async function (req: ColoaRequest) {
     const name = text(b.name, 60);
     const persona = personas.find((p) => p.id === b.persona);
     if (!name || !persona) return error("give the studio a name and choose a persona");
-    await buddyos("set_persona_content", { persona_id: persona.id, enabled: true });
-    await db.from("studios").insert({ name, persona: persona.id, persona_name: persona.name, persona_code: persona.custom_code || null });
+    await db.from("studios").insert({ name, persona_name: persona.name, persona_code: persona.custom_code || null });
     return json({ ok: true }, 201);
   } catch (e) {
     if (e instanceof BuddyOSError) return error(e.message, 502);

@@ -7,27 +7,22 @@ table studios {
   owner        user @owner
   key          text @unique @default("main")
   name         text
-  persona      text                    // the BuddyOS persona that plays the songs
-  persona_name text
-  persona_code text @optional
-  collection   int @optional           // the persona's content collection, made with the first song
+  persona_name text                    // the BuddyOS persona on the speaker
+  persona_code text @optional          // picks that persona for the page's test call
 
   allow read, create: auth.user != null
-  allow update:       owner == auth.user
 }
 
-// The audio of a song, made by the browser. `open` is true only for the moments BuddyOS
-// downloads the file.
+// The audio of a song, made by the browser. Never public: BuddyOS downloads an approved song
+// as the speaker that plays it.
 files recordings {
-  open     bool @default(false)
   max_size 5mb
   types    "audio/ogg", "audio/wav"
 
   allow create:       auth.user != null
-  allow read:         open || owner == auth.user || exists(requests where requests.recording == id && requests.boss == auth.user)
+  allow read:         owner == auth.user || exists(requests where requests.recording == id && requests.boss == auth.user)
   // A speaker, through the voice assistant (functions/mcp.ts): approved songs only.
   allow read:         auth.device != null && exists(requests where requests.recording == id && requests.status == "live")
-  allow update(open): exists(requests where requests.recording == id && requests.boss == auth.user)
   allow delete:       owner == auth.user
 }
 
@@ -50,15 +45,13 @@ table requests {
   studio     ref(studios)
   recording  ref(recordings) @unique
   name       text
-  status     text @default("asked")    // asked | uploaded | live
-  audio_path text @optional            // where BuddyOS keeps its own copy
-  episode    int @optional             // the song in BuddyOS, once it's live
+  status     text @default("asked")    // asked | live
   created_at timestamp @default(now())
 
-  allow create:                              recording.owner == auth.user && studio.owner == boss
-  allow read, delete:                        owner == auth.user || boss == auth.user
-  allow read:                                auth.device != null && status == "live"
-  allow update(status, audio_path, episode): boss == auth.user
+  allow create:         recording.owner == auth.user && studio.owner == boss
+  allow read, delete:   owner == auth.user || boss == auth.user
+  allow read:           auth.device != null && status == "live"
+  allow update(status): boss == auth.user
 }
 
 // One row per test call, to limit them (voice minutes cost money). Nobody can delete them.

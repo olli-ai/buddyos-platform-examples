@@ -172,7 +172,7 @@ function row(name, tag, ...buttons) {
   if (tag) side.append(Object.assign(document.createElement("span"), { textContent: tag, className: "tag" }));
   for (const [label, work] of buttons) {
     const b = Object.assign(document.createElement("button"), { textContent: label, className: "quiet small" });
-    b.addEventListener("click", () => attempt(b, () => work(b)));
+    b.addEventListener("click", () => attempt(b, work));
     side.append(b);
   }
   li.append(title, side);
@@ -229,12 +229,8 @@ async function loadRequests() {
   const list = await api("/api/speaker");
   fill("requests", list.map((r) => row(r.name, r.status === "live" ? "Ready to play" : "Waiting for you",
     ["Listen", () => listen(r.recording)],
-    ...(r.status === "live" ? [] : [["Approve", async (b) => {
-      b.textContent = "Sending…";
-      try {
-        await api(`/api/speaker/${r.id}`, "POST", { step: "upload" });
-        await api(`/api/speaker/${r.id}`, "POST", { step: "publish" });
-      } finally { b.textContent = "Approve"; }
+    ...(r.status === "live" ? [] : [["Approve", async () => {
+      await api(`/api/speaker/${r.id}`, "POST");
       await Promise.all([loadRequests(), loadSongs()]);
     }]]),
     [r.status === "live" ? "Take off" : "Decline", async () => {
