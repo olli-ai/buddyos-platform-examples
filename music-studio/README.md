@@ -70,6 +70,7 @@ A preview (`https://<app>--main.coloa.olli-ai.com`) has its own accounts and son
 ## Good to know
 
 - **Every speaker with this persona can play an approved song.** That's why the owner approves each one. Songs for one family only need a persona of their own.
+- **If you publish the app in the [App marketplace](https://www.staging.platform.buddyos.ai/docs/publish-an-app), every organization that adds it can play every approved song.** They never see songs you haven't approved, or who made them. To keep the app to yourself, remove `assistant` from `coloa.yaml`.
 - The audio is never public. BuddyOS downloads a song as the speaker that asked for it, and `schema.coloa` lets speakers read approved songs only.
 - Deleting a song, or **Take off**, stops the assistant from finding it at once.
 - Songs are up to 90 seconds and instrumental. The speaker holds 200 songs.

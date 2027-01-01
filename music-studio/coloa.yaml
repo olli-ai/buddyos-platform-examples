@@ -2,6 +2,10 @@ app: music-studio
 egress:
   allow:
     - host: staging.api.platform.buddyos.ai     # lists your personas and starts test calls
+# Lets other organizations use the app, once you publish it in the App marketplace. They can play
+# every approved song. Remove this to keep the app to your own organization.
+assistant:
+  other_organizations: true
 protection:
   browser:
     hosts:
